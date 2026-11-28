@@ -10,7 +10,6 @@ public class database {
         String pass = "";
 
         String command = "";
-
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
             Connection con = DriverManager.getConnection(url, user, pass);
@@ -29,11 +28,14 @@ public class database {
                         int stock = rs.getInt("stock");
                         double price = rs.getDouble("price");
 
-                        System.out.println("ID: " + id + "\nName: " + name + "\nStock: " + stock + "\nPrice: " + price + "$");
+                        System.out.println(
+                                "ID: " + id + "\nName: " + name + "\nStock: " + stock + "\nPrice: " + price + "$");
                         System.out.println();
                     }
+                    stmt.close();
+                    rs.close();
                 }
-                
+
                 else if (command.equalsIgnoreCase("STATUS")) {
                     System.out.println("Enter ID of product:");
                     int queryId = s.nextInt();
@@ -55,13 +57,15 @@ public class database {
                         System.out.println();
                     }
 
+                    ps.close();
+                    rs.close();
                     s.nextLine();
-                } 
-                
+                }
+
                 else if (command.equalsIgnoreCase("QUIT")) {
                     break;
-                } 
-                
+                }
+
                 else {
                     System.out.println("invalid command");
                 }
@@ -69,8 +73,7 @@ public class database {
 
             con.close();
             s.close();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
