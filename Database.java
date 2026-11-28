@@ -1,0 +1,78 @@
+import java.sql.*;
+
+public class Database {
+    private final String url = "jdbc:mysql://localhost:3306/warehouseDB";
+    private final String user = "root";
+    private final String pass = "";
+    private Connection con;
+
+    Database() {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            con = DriverManager.getConnection(url, user, pass);
+            System.out.println("Connected to Database..");
+        }
+        catch(Exception e) {
+            e.printStackTrace();
+            System.out.println("Error");
+        }
+    }
+
+    String listCommand() {
+        String data = "";
+        try {
+            Statement stmt = con.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM products");
+
+            while (rs.next()) {
+                int id = rs.getInt("id");
+                String name = rs.getString("name");
+                int stock = rs.getInt("stock");
+                double price = rs.getDouble("price");
+
+                data += "ID: " + id + "\nName: " + name + "\nStock: " + stock + "\nPrice: " + price + "$";
+            }
+            return data;
+        }
+        catch(SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    String statusCommand(int queryId) {
+        String data = "";
+        try {
+            System.out.println("Enter ID of product:");
+
+            PreparedStatement ps = con.prepareStatement("SELECT * FROM orders WHERE product_id=?");
+            ps.setInt(1, queryId);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                int id = rs.getInt("id");
+                int product_id = rs.getInt("product_id");
+                int qty = rs.getInt("qty");
+                String status = rs.getString("status");
+                int timestamp = rs.getInt("timestamp");
+
+                data += "ID: " + id + "\nProduct ID: " + product_id + "\nQuantity: " + qty +
+                        "\nStatus: " + status + "\nTimestamp: " + timestamp + "\n";
+            }
+            return data;
+        }
+        catch(SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    void close() {
+        try {
+            con.close();
+        }
+        catch(SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}
