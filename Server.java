@@ -1,26 +1,57 @@
 import java.io.*;
 import java.net.*;
+import java.util.concurrent.*;
 
 public class Server {
     public static void main(String[] args) {
-        String clientMessage = "";
+        BlockingQueue<Socket> queue = new LinkedBlockingQueue<>();
 
-        try {
-            ServerSocket serverSocket = new ServerSocket(5000);
-            Database db = new Database();
+        // starts 5 threads that waits for the arrival of a socket in the queue
+        for (int i = 0; i < 5; i++) {
+            String client = "client -" + i + "-"; 
+            new Thread(() -> {
+                while (true) {
+                    try {
+                        // once a socket is added to the queue it'll be passed to handleClient method
+                        Socket socket = queue.take();
+                        handleClient(socket, client);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                        break;
+                    }
+                }
+            }).start();
+        }
+
+
+        try (ServerSocket serverSocket = new ServerSocket(5000)){
             System.out.println("Waiting for client...");
 
-            Socket socket = serverSocket.accept();
+            // always listens for incoming connections and put them in the queue (if the queue is not full)
+            while (true) {
+                Socket socket = serverSocket.accept();
+                queue.put(socket);
+            }
+        } catch (IOException | InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
 
+    static void handleClient(Socket socket, String client) {
+        String clientMessage = "";
+        try(socket;
             BufferedReader in = new BufferedReader(
                     new InputStreamReader(socket.getInputStream()));
-
+    
             PrintWriter out = new PrintWriter(
-                    socket.getOutputStream(), true);
+                    socket.getOutputStream(), true)){
+
+            Database db = new Database(client);
+
 
             while (true) {
                 clientMessage = in.readLine();
-                System.out.println("Client: " + clientMessage);
+                System.out.println(client + clientMessage);
 
                 if (clientMessage.equalsIgnoreCase("LIST")) {
                     // adds "END" delimeter so the client knows all data is sent
@@ -29,8 +60,7 @@ public class Server {
                     try {
                         // handling NumberFormatException is user doesnt enter number for ID
                         String productID = in.readLine();
-                        int intProductID = Integer.parseInt(productID);
-                        out.println(db.statusCommand(intProductID) + "END");
+                        out.println(db.statusCommand(Integer.parseInt(productID)) + "END");
                     } catch (NumberFormatException e) {
                         out.println("Invalid ID\nEND");
                         continue;
@@ -39,10 +69,6 @@ public class Server {
                     break;
                 }
             }
-            in.close();
-            out.close();
-            socket.close();
-            serverSocket.close();
         } catch (IOException e) {
             e.printStackTrace();
         }

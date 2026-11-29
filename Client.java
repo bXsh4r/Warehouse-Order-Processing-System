@@ -1,3 +1,5 @@
+// TODO: improve reading in LIST and STATUS commands
+
 import java.io.*;
 import java.net.*;
 import java.util.Scanner;
