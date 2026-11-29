@@ -29,7 +29,7 @@ public class Database {
                 int stock = rs.getInt("stock");
                 double price = rs.getDouble("price");
 
-                data += "ID: " + id + "\nName: " + name + "\nStock: " + stock + "\nPrice: " + price + "$";
+                data += "ID: " + id + "\nName: " + name + "\nStock: " + stock + "\nPrice: " + price + "$\n\n";
             }
             stmt.close();
             rs.close();
@@ -55,11 +55,11 @@ public class Database {
                 int timestamp = rs.getInt("timestamp");
 
                 data += "ID: " + id + "\nProduct ID: " + product_id + "\nQuantity: " + qty +
-                        "\nStatus: " + status + "\nTimestamp: " + timestamp + "\n";
+                        "\nStatus: " + status + "\nTimestamp: " + timestamp + "\n\n";
             }
             ps.close();
             rs.close();
-            return data;
+            return data.isEmpty() ? "Product not found\n" : data;
         } catch (SQLException e) {
             e.printStackTrace();
         }

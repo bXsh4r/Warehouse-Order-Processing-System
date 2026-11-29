@@ -1,3 +1,6 @@
+// Added int check before sending id in DB from STATUS command
+// TODO: Handle if user sends id not in db from STATUS command
+
 import java.io.*;
 import java.net.*;
 
@@ -23,15 +26,19 @@ public class Server {
                 System.out.println("Client: " + clientMessage);
 
                 if (clientMessage.equalsIgnoreCase("LIST")) {
-                    out.println(db.listCommand());
+                    out.println(db.listCommand() + "END");
                 } else if (clientMessage.equalsIgnoreCase("STATUS")) {
-                    String id = in.readLine();
-                    out.println(db.statusCommand(Integer.parseInt(id)));
+                    try {
+                        String productID = in.readLine();
+                        int intProductID = Integer.parseInt(productID);
+                        out.println(db.statusCommand(intProductID) + "END");
+                    } catch (NumberFormatException e) {
+                        out.println("Invalid ID\nEND");
+                        continue;
+                    }
                 } else if (clientMessage == null || clientMessage.equalsIgnoreCase("QUIT")) {
                     break;
                 }
-
-                out.println("Recieved: " + clientMessage);
             }
             in.close();
             out.close();
