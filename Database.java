@@ -11,8 +11,7 @@ public class Database {
             Class.forName("com.mysql.cj.jdbc.Driver");
             con = DriverManager.getConnection(url, user, pass);
             System.out.println("Connected to Database..");
-        }
-        catch(Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error");
         }
@@ -32,9 +31,10 @@ public class Database {
 
                 data += "ID: " + id + "\nName: " + name + "\nStock: " + stock + "\nPrice: " + price + "$";
             }
+            stmt.close();
+            rs.close();
             return data;
-        }
-        catch(SQLException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
         return null;
@@ -43,8 +43,6 @@ public class Database {
     String statusCommand(int queryId) {
         String data = "";
         try {
-            System.out.println("Enter ID of product:");
-
             PreparedStatement ps = con.prepareStatement("SELECT * FROM orders WHERE product_id=?");
             ps.setInt(1, queryId);
             ResultSet rs = ps.executeQuery();
@@ -59,9 +57,10 @@ public class Database {
                 data += "ID: " + id + "\nProduct ID: " + product_id + "\nQuantity: " + qty +
                         "\nStatus: " + status + "\nTimestamp: " + timestamp + "\n";
             }
+            ps.close();
+            rs.close();
             return data;
-        }
-        catch(SQLException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
         return null;
@@ -70,8 +69,7 @@ public class Database {
     void close() {
         try {
             con.close();
-        }
-        catch(SQLException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }
