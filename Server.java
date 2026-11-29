@@ -1,6 +1,3 @@
-// Added int check before sending id in DB from STATUS command
-// TODO: Handle if user sends id not in db from STATUS command
-
 import java.io.*;
 import java.net.*;
 
@@ -26,9 +23,11 @@ public class Server {
                 System.out.println("Client: " + clientMessage);
 
                 if (clientMessage.equalsIgnoreCase("LIST")) {
+                    // adds "END" delimeter so the client knows all data is sent
                     out.println(db.listCommand() + "END");
                 } else if (clientMessage.equalsIgnoreCase("STATUS")) {
                     try {
+                        // handling NumberFormatException is user doesnt enter number for ID
                         String productID = in.readLine();
                         int intProductID = Integer.parseInt(productID);
                         out.println(db.statusCommand(intProductID) + "END");

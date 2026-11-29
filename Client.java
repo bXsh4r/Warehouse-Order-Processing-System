@@ -4,10 +4,8 @@ import java.util.Scanner;
 
 public class Client {
     public static void main(String[] args) {
-        final int BUFFER_SIZE = 512;
         Scanner s = new Scanner(System.in);
         String command = "";
-        char[] cbuf = new char[BUFFER_SIZE];
 
         try {
             Socket socket = new Socket("localhost", 5000);
@@ -25,6 +23,7 @@ public class Client {
                     String line = "";
                     out.println(command);
 
+                    // reads lines till "END" line is reached
                     while(!(line = in.readLine()).equals("END".trim())) {
                         System.out.println(line);
                     }

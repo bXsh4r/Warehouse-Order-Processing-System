@@ -59,6 +59,7 @@ public class Database {
             }
             ps.close();
             rs.close();
+            // if the ID isnt in the database return "Product not found"
             return data.isEmpty() ? "Product not found\n" : data;
         } catch (SQLException e) {
             e.printStackTrace();
