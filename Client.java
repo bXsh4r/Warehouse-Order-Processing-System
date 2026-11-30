@@ -18,7 +18,7 @@ public class Client {
 
             while (true) {
                 System.out.println("Enter a command (LIST, STATUS, ORDER, QUIT)");
-                command = s.nextLine();
+                command = s.nextLine().trim();
 
                 if (command.equalsIgnoreCase("LIST")) {
                     String line = "";
