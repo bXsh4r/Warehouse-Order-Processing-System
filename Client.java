@@ -9,16 +9,15 @@ public class Client {
         Scanner s = new Scanner(System.in);
         String command = "";
 
-        try {
-            Socket socket = new Socket("localhost", 5000);
+        try (Socket socket = new Socket("localhost", 5000);
 
-            BufferedReader in = new BufferedReader(
-                    new InputStreamReader(socket.getInputStream()));
+                BufferedReader in = new BufferedReader(
+                        new InputStreamReader(socket.getInputStream()));
 
-            PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+                PrintWriter out = new PrintWriter(socket.getOutputStream(), true);) {
 
             while (true) {
-                System.out.println("Enter a command (LIST, STATUS, QUIT)");
+                System.out.println("Enter a command (LIST, STATUS, ORDER, QUIT)");
                 command = s.nextLine();
 
                 if (command.equalsIgnoreCase("LIST")) {
@@ -26,36 +25,33 @@ public class Client {
                     out.println(command);
 
                     // reads lines till "END" line is reached
-                    while(!(line = in.readLine()).equals("END".trim())) {
+                    while (!(line = in.readLine()).equals("END".trim())) {
                         System.out.println(line);
                     }
 
                     System.out.println();
                 } else if (command.equalsIgnoreCase("STATUS")) {
-                    String line = "";
                     out.println(command);
 
                     System.out.println("Enter order ID:");
-                    String orderID = s.nextLine();
-                    out.println(orderID);
+                    out.println(s.nextLine());
 
-                    while(!(line = in.readLine()).equals("END".trim())) {
+                    String line = "";
+                    while (!(line = in.readLine()).equals("END".trim())) {
                         System.out.println(line);
                     }
 
                     System.out.println();
                 } else if (command.equalsIgnoreCase("ORDER")) {
-                    String line = "";
                     out.println(command);
 
                     System.out.println("Enter product ID:");
-                    String productID = s.nextLine();
-                    out.println(productID);
+                    out.println(s.nextLine());
 
                     System.out.println("Enter Quantity:");
-                    String quantity = s.nextLine();
-                    out.println(quantity);
+                    out.println(s.nextLine());
 
+                    String line = "";
                     while (!(line = in.readLine()).equals("END".trim())) {
                         System.out.println(line);
                     }
@@ -68,9 +64,6 @@ public class Client {
                 }
             }
 
-            in.close();
-            out.close();
-            socket.close();
         } catch (IOException e) {
             e.printStackTrace();
         }

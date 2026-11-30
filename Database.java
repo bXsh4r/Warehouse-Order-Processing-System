@@ -74,11 +74,11 @@ public class Database {
             selectQuery.setInt(1, productID);
             ResultSet rs = selectQuery.executeQuery();
 
-            if(rs.next()){
+            if (rs.next()) {
                 stock = rs.getInt("stock");
             }
 
-            if(stock >= quantity) {
+            if (stock >= quantity) {
                 stock -= quantity;
 
                 PreparedStatement updateQuery = con.prepareStatement("UPDATE products SET stock=? WHERE id=?");
@@ -99,20 +99,21 @@ public class Database {
 
     private int addOrder(int productID, int quantity) {
         try {
-            PreparedStatement ps = con.prepareStatement("INSERT INTO orders (product_id, qty, status, timestamp) VALUES (?, ?, ?, ?)",
-                Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = con.prepareStatement(
+                    "INSERT INTO orders (product_id, qty, status, timestamp) VALUES (?, ?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
 
             ps.setInt(1, productID);
             ps.setInt(2, quantity);
             ps.setString(3, "Pending");
-            ps.setInt(4, (int)System.currentTimeMillis() / 1000);
+            ps.setInt(4, (int) System.currentTimeMillis() / 1000);
 
             int rows = ps.executeUpdate();
 
-            if(rows > 0) {
+            if (rows > 0) {
                 ResultSet rs = ps.getGeneratedKeys();
 
-                if(rs.next()){
+                if (rs.next()) {
                     return rs.getInt(1);
                 }
             }

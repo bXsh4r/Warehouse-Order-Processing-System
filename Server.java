@@ -8,7 +8,7 @@ public class Server {
 
         // starts 5 threads that waits for the arrival of a socket in the queue
         for (int i = 0; i < 5; i++) {
-            String client = "client -" + i + "-"; 
+            String client = "client -" + i + "-";
             new Thread(() -> {
                 while (true) {
                     try {
@@ -23,11 +23,11 @@ public class Server {
             }).start();
         }
 
-
-        try (ServerSocket serverSocket = new ServerSocket(5000)){
+        try (ServerSocket serverSocket = new ServerSocket(5000)) {
             System.out.println("Waiting for client...");
 
-            // always listens for incoming connections and put them in the queue (if the queue is not full)
+            // always listens for incoming connections and put them in the queue (if the
+            // queue is not full)
             while (true) {
                 Socket socket = serverSocket.accept();
                 queue.put(socket);
@@ -39,15 +39,14 @@ public class Server {
 
     static void handleClient(Socket socket, String client) {
         String clientMessage = "";
-        try(socket;
-            BufferedReader in = new BufferedReader(
-                    new InputStreamReader(socket.getInputStream()));
-    
-            PrintWriter out = new PrintWriter(
-                    socket.getOutputStream(), true)){
+        try (socket;
+                BufferedReader in = new BufferedReader(
+                        new InputStreamReader(socket.getInputStream()));
+
+                PrintWriter out = new PrintWriter(
+                        socket.getOutputStream(), true);) {
 
             Database db = new Database(client);
-
 
             while (true) {
                 clientMessage = in.readLine();
@@ -59,8 +58,7 @@ public class Server {
                 } else if (clientMessage.equalsIgnoreCase("STATUS")) {
                     try {
                         // handling NumberFormatException if user doesnt enter number for ID
-                        int orderID = Integer.parseInt(in.readLine());
-                        out.println(db.statusCommand(orderID) + "END");
+                        out.println(db.statusCommand(Integer.parseInt(in.readLine())) + "END");
                     } catch (NumberFormatException e) {
                         out.println("Invalid ID\nEND");
                         continue;
@@ -75,7 +73,6 @@ public class Server {
                         out.println("Invalid ID or Quantity\nEND");
                         continue;
                     }
-
 
                 } else if (clientMessage == null || clientMessage.equalsIgnoreCase("QUIT")) {
                     break;
