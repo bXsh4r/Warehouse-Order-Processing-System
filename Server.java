@@ -1,23 +1,48 @@
 import java.io.*;
 import java.net.*;
 import java.util.concurrent.*;
+import java.util.concurrent.locks.ReentrantLock;
+
+// create class OrderRequest that carries ORDER data across threads
+class OrderRequest {
+    final int productID;
+    final int quantity;
+    final CompletableFuture<Integer> result = new CompletableFuture<>();
+
+    OrderRequest (int productID, int quantity) {
+        this.productID = productID;
+        this.quantity = quantity;
+    }
+}
 
 public class Server {
     public static void main(String[] args) {
-        BlockingQueue<Socket> queue = new LinkedBlockingQueue<>();
+        BlockingQueue<OrderRequest> queue = new LinkedBlockingQueue<>();
 
-        // starts 5 threads that waits for the arrival of a socket in the queue
-        for (int i = 0; i < 5; i++) {
-            String client = "client -" + i + "-";
+        ReentrantLock lock = new ReentrantLock();
+
+        // this makes 3 threads that will wait for the queue to add an OrderRequest
+        // once an OrderRequest is added a thread will "take" it and call the orderCommand from the database
+        // when the database returns the orderID CompletableFuture calls complete() method that give this value to its get() method 
+        // (which is waiting for the complete() method to "complete") 
+        for (int i = 0; i < 3; i++) {
             new Thread(() -> {
+                Database workerDB = new Database();
                 while (true) {
                     try {
-                        // once a socket is added to the queue it'll be passed to handleClient method
-                        Socket socket = queue.take();
-                        handleClient(socket, client);
+                        OrderRequest req = queue.take();
+                        lock.lock();                           
+                        try{
+                            int orderID = workerDB.orderCommand(req.productID, req.quantity);
+                            req.result.complete(orderID);
+                        } finally {
+                            lock.unlock();
+                        }
                     } catch (InterruptedException e) {
                         e.printStackTrace();
                         break;
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
                 }
             }).start();
@@ -26,19 +51,20 @@ public class Server {
         try (ServerSocket serverSocket = new ServerSocket(5000)) {
             System.out.println("Waiting for client...");
 
-            // always listens for incoming connections and put them in the queue (if the
-            // queue is not full)
+            // always listens for incoming sockets
+            // when a socket is accepted a thread calls the handleClient method
+            // we also pass the queue because we want to "put" OrderRequests inside it.
             while (true) {
                 Socket socket = serverSocket.accept();
-                queue.put(socket);
+                new Thread(() -> handleClient(socket, "client", queue)).start();
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    static void handleClient(Socket socket, String client) {
-        String clientMessage = "";
+    static void handleClient(Socket socket, String client, BlockingQueue<OrderRequest> queue) {
+        Database db = new Database();
         try (socket;
                 BufferedReader in = new BufferedReader(
                         new InputStreamReader(socket.getInputStream()));
@@ -46,10 +72,14 @@ public class Server {
                 PrintWriter out = new PrintWriter(
                         socket.getOutputStream(), true);) {
 
-            Database db = new Database(client);
 
             while (true) {
-                clientMessage = in.readLine();
+                String clientMessage = in.readLine();
+
+                if (clientMessage == null || clientMessage.equalsIgnoreCase("QUIT")) {
+                    break;
+                }
+
                 System.out.println(client + clientMessage);
 
                 if (clientMessage.equalsIgnoreCase("LIST")) {
@@ -68,14 +98,21 @@ public class Server {
                         int productID = Integer.parseInt(in.readLine());
                         int quantity = Integer.parseInt(in.readLine());
 
-                        out.println("Your Order ID is -" + db.orderCommand(productID, quantity) + "-\nEND");
+                        // make an OrderRequest then "put" it in the queue
+                        OrderRequest req = new OrderRequest(productID, quantity);
+                        queue.put(req);
+
+                        // the get() method will wait until we call the complete() method on the req object
+                        int orderID = req.result.get();
+                        out.println("Your Order ID is -" + orderID + "-\nEND");
                     } catch (NumberFormatException e) {
                         out.println("Invalid ID or Quantity\nEND");
-                        continue;
+                    } catch (InterruptedException e) {
+                        out.println("Order interrupted\nEND");
+                        break;
+                    } catch (ExecutionException e) {
+                        out.println("Order failed\nEND");
                     }
-
-                } else if (clientMessage == null || clientMessage.equalsIgnoreCase("QUIT")) {
-                    break;
                 }
             }
         } catch (IOException e) {

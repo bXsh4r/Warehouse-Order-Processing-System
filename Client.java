@@ -1,5 +1,3 @@
-// TODO: improve reading in LIST and STATUS commands
-
 import java.io.*;
 import java.net.*;
 import java.util.Scanner;
@@ -34,7 +32,7 @@ public class Client {
                     out.println(command);
 
                     System.out.println("Enter order ID:");
-                    out.println(s.nextLine());
+                    out.println(s.nextLine().trim());
 
                     String line = "";
                     while (!(line = in.readLine()).equals("END".trim())) {
@@ -46,10 +44,10 @@ public class Client {
                     out.println(command);
 
                     System.out.println("Enter product ID:");
-                    out.println(s.nextLine());
+                    out.println(s.nextLine().trim());
 
                     System.out.println("Enter Quantity:");
-                    out.println(s.nextLine());
+                    out.println(s.nextLine().trim());
 
                     String line = "";
                     while (!(line = in.readLine()).equals("END".trim())) {

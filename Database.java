@@ -6,11 +6,10 @@ public class Database {
     private final String pass = "";
     private Connection con;
 
-    Database(String client) {
+    Database() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
             con = DriverManager.getConnection(url, user, pass);
-            System.out.println(client + " Connected to Database..");
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error");
