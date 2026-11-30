@@ -43,7 +43,7 @@ public class Database {
     String statusCommand(int queryId) {
         String data = "";
         try {
-            PreparedStatement ps = con.prepareStatement("SELECT * FROM orders WHERE product_id=?");
+            PreparedStatement ps = con.prepareStatement("SELECT * FROM orders WHERE id=?");
             ps.setInt(1, queryId);
             ResultSet rs = ps.executeQuery();
 
@@ -67,6 +67,63 @@ public class Database {
         return null;
     }
 
+    int orderCommand(int productID, int quantity) {
+        int stock = 0;
+        try {
+            PreparedStatement selectQuery = con.prepareStatement("SELECT stock FROM products WHERE id=?");
+            selectQuery.setInt(1, productID);
+            ResultSet rs = selectQuery.executeQuery();
+
+            if(rs.next()){
+                stock = rs.getInt("stock");
+            }
+
+            if(stock >= quantity) {
+                stock -= quantity;
+
+                PreparedStatement updateQuery = con.prepareStatement("UPDATE products SET stock=? WHERE id=?");
+
+                updateQuery.setInt(1, stock);
+                updateQuery.setInt(2, productID);
+
+                updateQuery.executeUpdate();
+
+                return addOrder(productID, quantity);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return -1;
+    }
+
+    private int addOrder(int productID, int quantity) {
+        try {
+            PreparedStatement ps = con.prepareStatement("INSERT INTO orders (product_id, qty, status, timestamp) VALUES (?, ?, ?, ?)",
+                Statement.RETURN_GENERATED_KEYS);
+
+            ps.setInt(1, productID);
+            ps.setInt(2, quantity);
+            ps.setString(3, "Pending");
+            ps.setInt(4, (int)System.currentTimeMillis() / 1000);
+
+            int rows = ps.executeUpdate();
+
+            if(rows > 0) {
+                ResultSet rs = ps.getGeneratedKeys();
+
+                if(rs.next()){
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return -1;
+    }
+
+    // currently unused
     void close() {
         try {
             con.close();

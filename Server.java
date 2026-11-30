@@ -58,13 +58,25 @@ public class Server {
                     out.println(db.listCommand() + "END");
                 } else if (clientMessage.equalsIgnoreCase("STATUS")) {
                     try {
-                        // handling NumberFormatException is user doesnt enter number for ID
-                        String productID = in.readLine();
-                        out.println(db.statusCommand(Integer.parseInt(productID)) + "END");
+                        // handling NumberFormatException if user doesnt enter number for ID
+                        int orderID = Integer.parseInt(in.readLine());
+                        out.println(db.statusCommand(orderID) + "END");
                     } catch (NumberFormatException e) {
                         out.println("Invalid ID\nEND");
                         continue;
                     }
+                } else if (clientMessage.equalsIgnoreCase("ORDER")) {
+                    try {
+                        int productID = Integer.parseInt(in.readLine());
+                        int quantity = Integer.parseInt(in.readLine());
+
+                        out.println("Your Order ID is -" + db.orderCommand(productID, quantity) + "-\nEND");
+                    } catch (NumberFormatException e) {
+                        out.println("Invalid ID or Quantity\nEND");
+                        continue;
+                    }
+
+
                 } else if (clientMessage == null || clientMessage.equalsIgnoreCase("QUIT")) {
                     break;
                 }

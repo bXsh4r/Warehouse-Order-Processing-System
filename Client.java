@@ -35,15 +35,31 @@ public class Client {
                     String line = "";
                     out.println(command);
 
-                    System.out.print("Enter product ID: ");
-                    String productID = s.nextLine();
-                    out.println(productID);
+                    System.out.println("Enter order ID:");
+                    String orderID = s.nextLine();
+                    out.println(orderID);
 
                     while(!(line = in.readLine()).equals("END".trim())) {
                         System.out.println(line);
                     }
 
                     System.out.println();
+                } else if (command.equalsIgnoreCase("ORDER")) {
+                    String line = "";
+                    out.println(command);
+
+                    System.out.println("Enter product ID:");
+                    String productID = s.nextLine();
+                    out.println(productID);
+
+                    System.out.println("Enter Quantity:");
+                    String quantity = s.nextLine();
+                    out.println(quantity);
+
+                    while (!(line = in.readLine()).equals("END".trim())) {
+                        System.out.println(line);
+                    }
+
                 } else if (command.equalsIgnoreCase("QUIT")) {
                     out.println(command);
                     break;
