@@ -60,6 +60,13 @@ public class Server {
                         clientPool.shutdownNow();
                         try {
                             serverSocket.close();
+                            for (Socket clientSocket : clientSockets) {
+                                try {
+                                    clientSocket.close();
+                                    System.out.println("Socket array closed");
+                                } catch (IOException e) {
+                                }
+                            }
                         } catch (IOException e) {
                             System.out.println("ServerSocket closed");
                         }
@@ -155,7 +162,7 @@ public class Server {
                 }
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("Socket closed: clients bye bye");
         }
     }
 }
