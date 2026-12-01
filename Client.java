@@ -15,7 +15,7 @@ public class Client {
                 PrintWriter out = new PrintWriter(socket.getOutputStream(), true);) {
 
             while (true) {
-                System.out.println("Enter a command (LIST, STATUS, ORDER, QUIT)");
+                System.out.print("Enter a command (LIST, STATUS, ORDER, QUIT): ");
                 command = s.nextLine().trim();
 
                 if (command.equalsIgnoreCase("LIST")) {
@@ -23,35 +23,51 @@ public class Client {
                     out.println(command);
 
                     // reads lines till "END" line is reached
-                    while (!(line = in.readLine()).equals("END".trim())) {
-                        System.out.println(line);
+                    try {
+                        System.out.println();
+                        while (!(line = in.readLine()).equals("END".trim())) {
+                            System.out.println(line);
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Server disconnected. Shutting down...");
+                        return;
                     }
 
-                    System.out.println();
                 } else if (command.equalsIgnoreCase("STATUS")) {
                     out.println(command);
 
-                    System.out.println("Enter order ID:");
+                    System.out.print("Enter order ID: ");
                     out.println(s.nextLine().trim());
 
                     String line = "";
-                    while (!(line = in.readLine()).equals("END".trim())) {
-                        System.out.println(line);
+                    try {
+                        System.out.println();
+                        while (!(line = in.readLine()).equals("END".trim())) {
+                            System.out.println(line);
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Server disconnected. Shutting down...");
+                        return;
                     }
 
-                    System.out.println();
                 } else if (command.equalsIgnoreCase("ORDER")) {
                     out.println(command);
 
-                    System.out.println("Enter product ID:");
+                    System.out.print("Enter product ID: ");
                     out.println(s.nextLine().trim());
 
-                    System.out.println("Enter Quantity:");
+                    System.out.print("Enter Quantity: ");
                     out.println(s.nextLine().trim());
 
                     String line = "";
-                    while (!(line = in.readLine()).equals("END".trim())) {
-                        System.out.println(line);
+                    try {
+                        System.out.println();
+                        while (!(line = in.readLine()).equals("END".trim())) {
+                            System.out.println(line);
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Server disconnected. Shutting down...");
+                        return;
                     }
 
                 } else if (command.equalsIgnoreCase("QUIT")) {
@@ -63,7 +79,7 @@ public class Client {
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("No server found. Shutting down...");
         }
         s.close();
     }

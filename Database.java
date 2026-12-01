@@ -67,7 +67,7 @@ public class Database {
     }
 
     int orderCommand(int productID, int quantity) {
-        int stock = 0;
+        int stock = -1;
         try {
             PreparedStatement selectQuery = con.prepareStatement("SELECT stock FROM products WHERE id=?");
             selectQuery.setInt(1, productID);
@@ -77,7 +77,7 @@ public class Database {
                 stock = rs.getInt("stock");
             }
 
-            if (stock >= quantity) {
+            if (stock >= quantity && quantity > 0) {
                 stock -= quantity;
 
                 PreparedStatement updateQuery = con.prepareStatement("UPDATE products SET stock=? WHERE id=?");
@@ -88,6 +88,13 @@ public class Database {
                 updateQuery.executeUpdate();
 
                 return addOrder(productID, quantity);
+            } else if (stock == -1) {
+                // stock stays -1 if the PreparedStatement is empty (query failed)
+                return -2;
+            } else if (stock < quantity) {
+                return -3;
+            } else if (quantity <= 0) {
+                return -4;
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -105,7 +112,7 @@ public class Database {
             ps.setInt(1, productID);
             ps.setInt(2, quantity);
             ps.setString(3, "Pending");
-            ps.setInt(4, (int) System.currentTimeMillis() / 1000);
+            ps.setInt(4, (int) (System.currentTimeMillis() / 1000));
 
             int rows = ps.executeUpdate();
 

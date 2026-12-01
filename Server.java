@@ -1,5 +1,6 @@
 import java.io.*;
 import java.net.*;
+import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -9,7 +10,7 @@ class OrderRequest {
     final int quantity;
     final CompletableFuture<Integer> result = new CompletableFuture<>();
 
-    OrderRequest (int productID, int quantity) {
+    OrderRequest(int productID, int quantity) {
         this.productID = productID;
         this.quantity = quantity;
     }
@@ -17,46 +18,76 @@ class OrderRequest {
 
 public class Server {
     public static void main(String[] args) {
+        ExecutorService workerPool = Executors.newFixedThreadPool(4);
+        ExecutorService clientPool = Executors.newCachedThreadPool();
         BlockingQueue<OrderRequest> queue = new LinkedBlockingQueue<>();
-
         ReentrantLock lock = new ReentrantLock();
 
-        // this makes 3 threads that will wait for the queue to add an OrderRequest
-        // once an OrderRequest is added a thread will "take" it and call the orderCommand from the database
-        // when the database returns the orderID CompletableFuture calls complete() method that give this value to its get() method 
-        // (which is waiting for the complete() method to "complete") 
         for (int i = 0; i < 3; i++) {
-            new Thread(() -> {
+            workerPool.submit(() -> {
                 Database workerDB = new Database();
                 while (true) {
                     try {
                         OrderRequest req = queue.take();
-                        lock.lock();                           
-                        try{
+                        lock.lock();
+                        try {
                             int orderID = workerDB.orderCommand(req.productID, req.quantity);
                             req.result.complete(orderID);
                         } finally {
                             lock.unlock();
                         }
                     } catch (InterruptedException e) {
-                        e.printStackTrace();
+                        System.out.println("Worker Thread " + Thread.currentThread().getName() + " shutting down");
                         break;
                     } catch (Exception e) {
                         e.printStackTrace();
+                        break;
                     }
                 }
-            }).start();
+            });
         }
-
-        try (ServerSocket serverSocket = new ServerSocket(5000)) {
-            System.out.println("Waiting for client...");
-
-            // always listens for incoming sockets
-            // when a socket is accepted a thread calls the handleClient method
-            // we also pass the queue because we want to "put" OrderRequests inside it.
+        List<Socket> clientSockets = Collections.synchronizedList(new ArrayList<>());
+        try {
+            ServerSocket serverSocket = new ServerSocket(5000);
+            workerPool.submit(() -> {
+                System.out.println("To quit at any time, enter q");
+                Scanner s = new Scanner(System.in);
+                while (true) {
+                    String ans = s.nextLine();
+                    if (ans.equalsIgnoreCase("Q")) {
+                        s.close();
+                        workerPool.shutdownNow();
+                        clientPool.shutdownNow();
+                        try {
+                            serverSocket.close();
+                        } catch (IOException e) {
+                            System.out.println("ServerSocket closed");
+                        }
+                        System.out.println("Keyboard Listener Thread " + Thread.currentThread().getName()
+                                + " shutting down");
+                        return;
+                    } else {
+                        System.out.println("Invalid input: " + "\"" + ans + "\"");
+                    }
+                }
+            });
             while (true) {
-                Socket socket = serverSocket.accept();
-                new Thread(() -> handleClient(socket, "client", queue)).start();
+                System.out.println("Waiting for client...");
+                try {
+                    Socket socket = serverSocket.accept();
+                    clientSockets.add(socket);
+                    System.out.println("A client connected to server");
+                    clientPool.submit(() -> {
+                        try {
+                            handleClient(socket, Thread.currentThread().getName(), queue);
+                        } finally {
+                            clientSockets.remove(socket);
+                        }
+                    });
+                } catch (SocketException e) {
+                    System.out.println("Socket closed");
+                    break;
+                }
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -72,15 +103,15 @@ public class Server {
                 PrintWriter out = new PrintWriter(
                         socket.getOutputStream(), true);) {
 
-
             while (true) {
                 String clientMessage = in.readLine();
 
                 if (clientMessage == null || clientMessage.equalsIgnoreCase("QUIT")) {
+                    System.out.println("Client disconnected");
                     break;
                 }
 
-                System.out.println(client + clientMessage);
+                System.out.println(client + ": " + clientMessage);
 
                 if (clientMessage.equalsIgnoreCase("LIST")) {
                     // adds "END" delimeter so the client knows all data is sent
@@ -102,15 +133,23 @@ public class Server {
                         OrderRequest req = new OrderRequest(productID, quantity);
                         queue.put(req);
 
-                        // the get() method will wait until we call the complete() method on the req object
+                        // the get() method will wait until we call
+                        // the complete() method on the req object
                         int orderID = req.result.get();
-                        out.println("Your Order ID is -" + orderID + "-\nEND");
+                        switch (orderID) {
+                            case -1 -> out.println("Unable to process order. Try again\nEND");
+                            case -2 -> out.println("Unable to process order. Product not found\nEND");
+                            case -3 -> out.println("Unable to process order. Stock too few\nEND");
+                            case -4 -> out.println("Unable to process order. Quantity must be greater than 0\nEND");
+                            default -> out.println("Your Order ID is -" + orderID + "-\nEND");
+                        }
                     } catch (NumberFormatException e) {
                         out.println("Invalid ID or Quantity\nEND");
                     } catch (InterruptedException e) {
                         out.println("Order interrupted\nEND");
                         break;
                     } catch (ExecutionException e) {
+                        e.printStackTrace();
                         out.println("Order failed\nEND");
                     }
                 }
