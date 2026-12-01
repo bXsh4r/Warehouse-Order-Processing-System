@@ -1,8 +1,12 @@
-# current stage
+# Warehouse Order Processing System Backend
 
-many clients can connect to the server and can execute commands, we use a `BlockingQueue` to manage orders.
+A simple implementation of an order processing system that uses:
 
-clients can order products using the `ORDER` command which will update the database and add an order row to the database and return its *ID* and they can check their progress using the `STATUS` command
+1. Networking with `java.net` to connect a client to a server
+2. Database management with a JDBC (MySQL in this case)
+3. Handling multiple clients using `ExecutorService`, `BlockingQueue` and `CompletableFuture`s
+
+
 
 ## TODO:
 - test the current stage and improve it
