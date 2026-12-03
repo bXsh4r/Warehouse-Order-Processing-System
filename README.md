@@ -12,10 +12,10 @@ A simple implementation of an order processing system that uses:
 2. Build *Server.java* and *Database.java* using the `make` command in your first terminal.
 3. Build *Client.java* using the `make client` command in your other terminal(s).
 4. After you get both the server and the client running you can enter commands in the client:
-  - `LIST` to list all products in the database.
-  - `STATUS` to track your order by entering orderID.
-  - `ORDER` to order a new item by entering productID and quantity.
-  - `QUIT` to exit the client.
+    - `LIST` to list all products in the database.
+    - `STATUS` to track your order by entering orderID.
+    - `ORDER` to order a new item by entering productID and quantity.
+    - `QUIT` to exit the client.
 5. You can then enter `Q` in the server to shut it down.
 
 
