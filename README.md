@@ -8,5 +8,5 @@ A simple implementation of an order processing system that uses:
 
 
 
-## TODO:
-- test the current stage and improve it
+# Known Issues
+Out of the three threads in `Server.java`, only one of them can process an order which may be improved upon using database transactions but that is out of the scope of the assignment.
